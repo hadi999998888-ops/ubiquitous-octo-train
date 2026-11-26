@@ -31,12 +31,28 @@ android {
                 include 'MainActivity.java'
             }
 
+            // Assets are copied from the repository root into a generated
+            // directory. Do NOT use '.' as an assets source directory.
             assets {
-                srcDirs = ['.']
-                include 'index.html'
+                srcDirs = []
             }
 
             res.srcDirs = []
         }
     }
+}
+
+// Keep index.html in the repository root while giving Gradle an isolated
+// assets directory, avoiding accidental inclusion of build outputs.
+def pneumaAssetsDir = layout.buildDirectory.dir('generated/pneumaAssets')
+
+tasks.register('preparePneumaAssets', Copy) {
+    from(rootProject.file('index.html'))
+    into(pneumaAssetsDir)
+}
+
+android.sourceSets.main.assets.srcDir(pneumaAssetsDir)
+
+tasks.named('preBuild').configure {
+    dependsOn(tasks.named('preparePneumaAssets'))
 }
